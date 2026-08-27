@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RGR FPGA PPU Palette Programmer</title>
+  <link rel="stylesheet" href="palette-editor.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow product-name">RGR FPGA PPU</p>
+      <h1 data-i18n="hero.title">Palette Programmer ROM Builder</h1>
+      <p class="lede" data-i18n="hero.lede">Choose, preview, and customize a palette, then download a programmer ROM for the RGR FPGA PPU.</p>
+    </div>
+    <div class="hero-side">
+      <label class="language-picker"><span data-i18n="language.label">Language</span>
+        <select id="language-select">
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+      </label>
+      <div class="status-card" aria-live="polite">
+        <span class="status-dot" id="status-dot"></span>
+        <div><strong id="status-title">Loading programmer ROM</strong><small id="status-detail">Reading rgr-ppu-palette-programmer.nes from this site…</small></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace rom-pending" id="workspace">
+      <aside class="tool-sidebar">
+        <section class="source-panel" aria-label="Palette source" data-i18n-aria-label="source.aria">
+          <div class="source-copy">
+            <p class="eyebrow" data-i18n="source.eyebrow">Start with a palette</p>
+            <h2 data-i18n="source.title">Choose your starting point</h2>
+            <p data-i18n="source.description">Use a known preset or bring your own palette. You can fine-tune any color in the table afterward.</p>
+          </div>
+          <div class="source-controls">
+          <div class="preset-controls">
+            <label><span data-i18n="source.builtIn">Built-in palette</span>
+              <select id="preset-select" disabled>
+                <option value="2c02">2C02 (NES / Famicom)</option>
+                <option value="2c07">2C07 (PAL NES)</option>
+                <option value="2c03">2C03 (PlayChoice-10 / VS.)</option>
+                <option value="2c05-99">2C05-99 (Famicom Titler)</option>
+                <option value="2c04-0001">2C04-0001</option>
+                <option value="2c04-0002">2C04-0002</option>
+                <option value="2c04-0003">2C04-0003</option>
+                <option value="2c04-0004">2C04-0004</option>
+                <option value="kitrinx34">Kitrinx34</option>
+                <option value="kitrinx34-high">Kitrinx34 High Saturation</option>
+                <option value="kitrinx-usa">Kitrinx (USA)</option>
+                <option value="kitrinx-japanese">Kitrinx (Japanese)</option>
+              </select>
+            </label>
+            <button class="button" id="apply-preset" disabled data-i18n="source.usePreset">Use preset</button>
+          </div>
+          <p class="preset-note" id="preset-note">The 2C02 preset includes all eight hardware emphasis banks.</p>
+          <div class="source-divider"><span data-i18n="source.or">or</span></div>
+          <div class="import-row">
+            <label class="button ghost"><span data-i18n="source.import">Import custom palette</span><input id="pal-input" type="file" accept=".pal,.gpl,application/octet-stream,text/plain" disabled></label>
+            <span data-i18n="source.formats">64 or 512 colors · raw RGB, JASC-PAL, or GIMP GPL</span>
+          </div>
+          <div class="import-options" id="import-options" hidden>
+            <div>
+              <strong id="import-name">64-color palette selected</strong>
+              <small data-i18n="source.chooseEmphasis">Choose how to create its seven emphasis banks.</small>
+            </div>
+            <label><span data-i18n="source.emphasisConversion">Emphasis conversion</span>
+              <select id="emphasis-mode">
+                <option value="2c02" data-i18n="source.generate2c02">Generate from the 2C02 model</option>
+                <option value="repeat" data-i18n="source.repeat64">Repeat the same 64 colors</option>
+              </select>
+            </label>
+            <div class="import-actions">
+              <button class="button primary" id="apply-import" data-i18n="source.apply">Apply palette</button>
+              <button class="button ghost" id="cancel-import" data-i18n="source.cancel">Cancel</button>
+            </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="action-bar" aria-label="Download and additional actions" data-i18n-aria-label="actions.aria">
+          <div class="action-copy">
+            <strong data-i18n="actions.title">Programmer ROM</strong>
+            <span data-i18n="actions.description">Your current palette will be patched into a ready-to-run ROM.</span>
+          </div>
+          <label class="palette-name-field" for="palette-name">
+            <span data-i18n="actions.paletteName">Embedded palette name</span>
+            <span class="palette-name-input">
+              <input id="palette-name" type="text" maxlength="16" pattern="[A-Z0-9 -]{0,16}" autocomplete="off" spellcheck="false" disabled aria-describedby="palette-name-help">
+              <output id="palette-name-count" for="palette-name">0/16</output>
+            </span>
+            <small id="palette-name-help" data-i18n="actions.paletteNameHelp">Up to 16 characters: A–Z, 0–9, spaces, and hyphens. If left empty, the preset name or imported filename is used.</small>
+          </label>
+          <div class="action-controls">
+            <button class="button primary download-button" id="save-rom" disabled data-i18n="actions.download">Download programmer ROM</button>
+            <details class="more-actions">
+              <summary class="button ghost" data-i18n="actions.more">More actions</summary>
+              <div class="action-menu">
+                <button class="menu-button" id="save-pal" disabled data-i18n="actions.exportPal">Export 512-color .pal</button>
+                <button class="menu-button" id="save-header" disabled data-i18n="actions.exportHeader">Export C header</button>
+                <button class="menu-button danger" id="reset" disabled data-i18n="actions.reset">Reset all palette changes</button>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <details class="technical-details" id="rom-fallback">
+          <summary data-i18n="technical.summary">Technical details &amp; base ROM loading</summary>
+          <div>
+            <p><span data-i18n="technical.hostedBefore">The hosted page automatically loads</span> <code>rgr-ppu-palette-programmer.nes</code><span data-i18n="technical.hostedAfter">. If you opened this HTML directly from disk, run a local web server or select a compatible ROM manually.</span></p>
+            <label class="button ghost"><span data-i18n="technical.chooseRom">Choose base ROM</span><input id="rom-input" type="file" accept=".nes,application/octet-stream"></label>
+            <p><strong data-i18n="technical.layoutTitle">ROM layout:</strong> <span data-i18n="technical.layoutBefore">signature at</span> <code>0x7010</code><span data-i18n="technical.layoutMiddle">; 1024-byte palette data at</span> <code>0x7020</code><span data-i18n="technical.layoutAfter">. Values are little-endian 16-bit words: bits 8–0 contain RGB333; the first 32 words use bits 15–9 for name metadata and CRC.</span></p>
+          </div>
+        </details>
+      </aside>
+
+      <div class="palette-area" id="palette-area" hidden>
+        <nav class="view-tabs" role="tablist" aria-label="Palette views" data-i18n-aria-label="views.aria">
+          <button class="view-tab active" id="table-tab" role="tab" aria-selected="true" aria-controls="table-panel" data-panel="table-panel" data-i18n="views.table">512-color table</button>
+          <button class="view-tab" id="analysis-tab" role="tab" aria-selected="false" aria-controls="analysis-panel" data-panel="analysis-panel" data-i18n="views.analysis">Analysis &amp; proof</button>
+          <button class="view-tab" id="live-tab" role="tab" aria-selected="false" aria-controls="live-panel" data-panel="live-panel" data-i18n="views.live">Palette live demo</button>
+        </nav>
+
+        <section id="table-panel" role="tabpanel" aria-labelledby="table-tab">
+          <div class="palette-heading">
+            <div><p class="eyebrow" data-i18n="table.eyebrow">512-color table</p><h2 data-i18n="table.title">Eight emphasis banks</h2></div>
+            <p><span data-i18n="table.beforeLink">Layout follows the 512-color</span> <a href="https://www.nesdev.org/wiki/File:2C02G_U_wiki.pal" target="_blank" rel="noreferrer" data-i18n="table.link">2C02G reference palette</a><span data-i18n="table.afterLink">: four rows of sixteen NES colors per bank. RGB PPUs such as 2C03/2C04 maximize emphasized channels, so their later banks intentionally look very different.</span></p>
+          </div>
+          <div id="banks" class="banks"></div>
+        </section>
+
+        <section id="analysis-panel" role="tabpanel" aria-labelledby="analysis-tab" hidden>
+          <section class="visualizer" aria-labelledby="visualizer-title">
+            <div class="visualizer-heading">
+              <div><p class="eyebrow" data-i18n="analysis.eyebrow">Live analysis</p><h2 id="visualizer-title" data-i18n="analysis.title">Palette preview</h2></div>
+              <div class="visualizer-controls">
+                <label><span data-i18n="analysis.emphasisBank">Emphasis bank</span>
+                  <select id="preview-emphasis">
+                    <option value="0" data-i18n="emphasis.none">none</option>
+                    <option value="1" data-i18n="emphasis.red">red</option>
+                    <option value="2" data-i18n="emphasis.green">green</option>
+                    <option value="3" data-i18n="emphasis.redGreen">red + green</option>
+                    <option value="4" data-i18n="emphasis.blue">blue</option>
+                    <option value="5" data-i18n="emphasis.blueRed">blue + red</option>
+                    <option value="6" data-i18n="emphasis.blueGreen">blue + green</option>
+                    <option value="7" data-i18n="emphasis.all">blue + green + red</option>
+                  </select>
+                </label>
+                <button class="button" id="download-preview" data-i18n="analysis.download">Download preview PNG</button>
+              </div>
+            </div>
+            <p class="visualizer-help" data-i18n="analysis.help">The built-in original color-laboratory scene uses NES indices $00–$3F, so every preset and color edit updates the scene immediately.</p>
+            <details class="proof-advanced">
+              <summary data-i18n="proof.summary">Advanced: use a custom indexed framebuffer</summary>
+              <p><span data-i18n="proof.descriptionBefore">This is not an ordinary PNG/JPEG. Load the same 256×240 little-endian</span> <code>uint16</code> <span data-i18n="proof.descriptionAfter">index buffer used by palgen_persune.py (122,880 bytes), or a 61,440-byte uint8 index buffer.</span></p>
+              <div>
+                <label class="button ghost"><span data-i18n="proof.load">Load custom framebuffer</span><input id="proof-input" type="file" accept=".bin,.raw,application/octet-stream"></label>
+                <button class="button ghost" id="clear-proof" disabled data-i18n="proof.restore">Use built-in color lab</button>
+              </div>
+            </details>
+            <div class="preview-board">
+              <figure><figcaption data-i18n="figure.chromaticity">CIE 1931 chromaticity</figcaption><canvas id="cie-preview" width="520" height="420"></canvas></figure>
+              <figure><figcaption data-i18n="figure.phase">RGB color phase</figcaption><canvas id="phase-preview" width="520" height="420"></canvas></figure>
+              <figure><figcaption data-i18n="figure.proof">Palette proof image</figcaption><canvas class="pixel-canvas" id="proof-preview" width="640" height="480"></canvas></figure>
+              <figure class="swatch-figure"><figcaption data-i18n="figure.swatches">Color swatches</figcaption><div id="swatch-preview" class="swatches analysis-swatches"></div></figure>
+            </div>
+          </section>
+        </section>
+
+        <section id="live-panel" role="tabpanel" aria-labelledby="live-tab" hidden>
+          <section class="live-demo" aria-labelledby="live-demo-title">
+            <div class="live-demo-heading">
+              <div>
+                <p class="eyebrow" data-i18n="live.eyebrow">Optional ROM preview</p>
+                <h2 id="live-demo-title" data-i18n="live.title">Run a game with this palette</h2>
+              </div>
+              <div class="live-toolbar">
+                <label class="nes-scale-picker"><span data-i18n="live.scale">Display size</span>
+                  <select id="nes-demo-scale">
+                    <option value="1">1× · 256×240</option>
+                    <option value="2" selected>2× · 512×480</option>
+                  </select>
+                </label>
+                <label class="button primary"><span data-i18n="live.chooseRom">Choose .nes ROM</span><input id="nes-demo-input" type="file" accept=".nes,application/octet-stream"></label>
+                <div class="live-transport">
+                  <button class="button ghost nes-audio-button" id="nes-demo-audio" type="button" disabled aria-pressed="false" data-i18n="live.enableAudio">Enable sound</button>
+                  <button class="button ghost nes-pause-button" id="nes-demo-pause" type="button" disabled data-i18n="live.pause">Pause</button>
+                  <button class="button ghost nes-reset-button" id="nes-demo-reset" type="button" disabled data-i18n="live.reset">Restart</button>
+                  <button class="button ghost nes-eject-button" id="nes-demo-clear" type="button" disabled data-i18n="live.remove">Eject ROM</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="live-layout">
+              <div class="live-console">
+                <div class="bvm-monitor">
+                  <div class="bvm-raster bvm-top" aria-hidden="true"></div>
+                  <div class="bvm-middle">
+                    <div class="bvm-raster bvm-left" aria-hidden="true"></div>
+                    <div class="bvm-screen-well">
+                      <div class="nes-drop-zone" id="nes-drop-zone" role="button" tabindex="0" aria-describedby="live-restrictions">
+                        <div class="nes-empty" id="nes-empty">
+                          <span class="nes-drop-icon" aria-hidden="true">↓</span>
+                          <strong data-i18n="live.dropTitle">Drop a .nes ROM here</strong>
+                          <span data-i18n="live.dropDetail">or click this screen to choose a file</span>
+                        </div>
+                        <div class="nes-screen" id="nes-screen" hidden></div>
+                        <div class="nes-drag-overlay" id="nes-drag-overlay" hidden data-i18n="live.dropNow">Drop to load this ROM</div>
+                      </div>
+                    </div>
+                    <div class="bvm-raster bvm-right" aria-hidden="true"></div>
+                  </div>
+                  <div class="bvm-raster bvm-bottom" aria-hidden="true"></div>
+                </div>
+                <div class="nes-state idle" id="nes-demo-state" aria-live="polite">
+                  <span class="nes-state-dot"></span>
+                  <span id="nes-demo-state-text" data-i18n="live.waiting">Waiting for a .nes ROM</span>
+                </div>
+                <details class="nes-compatibility">
+                  <summary data-i18n="live.compatibilitySummary">ROM compatibility, privacy &amp; license</summary>
+                  <div id="live-restrictions">
+                    <p data-i18n="live.help">Uncompressed .nes files using a mapper supported by the bundled JSNES 2.1.0 are accepted. ZIP files are not accepted; some games, special boards and NES 2.0 submappers may not emulate perfectly.</p>
+                    <p><strong data-i18n="live.supportedTitle">Supported mappers:</strong> <span data-i18n="live.supportedList">0, 1, 2, 3, 4, 5, 7, 9, 11, 34, 38, 66, 71, 79, 94, 118, 119, 140, 180, 240 and 241.</span></p>
+                    <p><strong data-i18n="live.audioTitle">Audio:</strong> <span data-i18n="live.audioHelp">Use the sound toggle after loading a ROM. Keyboard and on-screen controller input also retry audio activation unless you muted it intentionally.</span></p>
+                    <p><strong data-i18n="live.privacyTitle">Local preview:</strong> <span data-i18n="live.privacy">the game ROM stays in browser memory and is never uploaded or included in the downloaded programmer ROM.</span></p>
+                    <p><strong data-i18n="live.engineTitle">Emulator engine:</strong> <a href="https://github.com/bfirsh/jsnes" target="_blank" rel="noreferrer">JSNES 2.1.0</a> <span data-i18n="live.engineBy">by Ben Firshman and contributors</span> · <a href="vendor/jsnes/LICENSE" target="_blank" rel="noreferrer">Apache License 2.0</a>.</p>
+                  </div>
+                </details>
+              </div>
+
+              <aside class="nes-side-panel">
+                <section class="nes-rom-info">
+                  <p class="eyebrow" data-i18n="live.romInfo">Loaded ROM</p>
+                  <strong id="nes-rom-name" data-i18n="live.none">None</strong>
+                  <dl>
+                    <div><dt data-i18n="live.headerFormat">Header</dt><dd id="nes-rom-format">—</dd></div>
+                    <div><dt data-i18n="live.board">Board</dt><dd id="nes-rom-board">—</dd></div>
+                    <div><dt data-i18n="live.memory">Memory</dt><dd id="nes-rom-memory">—</dd></div>
+                  </dl>
+                </section>
+
+                <section class="nes-controller" aria-label="NES controller" data-i18n-aria-label="live.controllerAria">
+                  <div class="nes-dpad" aria-label="D-pad" data-i18n-aria-label="live.dpadAria">
+                    <button type="button" data-nes-button="UP" aria-label="Up" data-i18n-aria-label="live.up">▲</button>
+                    <button type="button" data-nes-button="LEFT" aria-label="Left" data-i18n-aria-label="live.left">◀</button>
+                    <span></span>
+                    <button type="button" data-nes-button="RIGHT" aria-label="Right" data-i18n-aria-label="live.right">▶</button>
+                    <button type="button" data-nes-button="DOWN" aria-label="Down" data-i18n-aria-label="live.down">▼</button>
+                  </div>
+                  <div class="nes-system-buttons">
+                    <button type="button" data-nes-button="SELECT">SELECT</button>
+                    <button type="button" data-nes-button="START">START</button>
+                  </div>
+                  <div class="nes-action-buttons">
+                    <button type="button" data-nes-button="B">B</button>
+                    <button type="button" data-nes-button="A">A</button>
+                  </div>
+                </section>
+                <p class="nes-key-help">
+                  <span class="nes-key-line"><strong data-i18n="live.keyboard">Keyboard:</strong> <span data-i18n="live.keysAction">arrows · Z = B · X = A</span></span>
+                  <span class="nes-key-line" data-i18n="live.keysSystem">Shift = Select · Enter = Start</span>
+                </p>
+              </aside>
+            </div>
+          </section>
+        </section>
+      </div>
+    </section>
+
+    <dialog class="color-dialog" id="color-dialog" aria-labelledby="color-dialog-title">
+      <div class="color-dialog-content">
+        <div class="dialog-heading">
+          <h2 class="eyebrow" id="color-dialog-title" data-i18n="inspector.eyebrow">Selected color</h2>
+          <button class="dialog-close" id="color-dialog-close" type="button" aria-label="Close color editor" data-i18n-aria-label="inspector.close">×</button>
+        </div>
+        <div class="selected-preview" id="selected-preview"></div>
+        <dl>
+          <div><dt data-i18n="inspector.arrayIndex">Array index</dt><dd id="selected-index">0x000</dd></div>
+          <div><dt data-i18n="inspector.nesColor">NES color</dt><dd id="selected-nes">$00</dd></div>
+          <div><dt data-i18n="inspector.emphasis">Emphasis</dt><dd id="selected-emphasis">none</dd></div>
+          <div><dt data-i18n="inspector.rgbWord">RGB word</dt><dd><input id="word-input" class="word-input" maxlength="5" value="0x000"></dd></div>
+        </dl>
+        <label class="color-picker"><span data-i18n="inspector.colorPicker">Browser color picker</span><input id="color-input" type="color"></label>
+        <div class="channels">
+          <label><span><span data-i18n="channel.red">Red</span> <output id="red-output">0</output></span><input id="red" type="range" min="0" max="7"></label>
+          <label><span><span data-i18n="channel.green">Green</span> <output id="green-output">0</output></span><input id="green" type="range" min="0" max="7"></label>
+          <label><span><span data-i18n="channel.blue">Blue</span> <output id="blue-output">0</output></span><input id="blue" type="range" min="0" max="7"></label>
+        </div>
+        <p class="hint" data-i18n="inspector.hint">The browser preview expands each 3-bit channel from 0–7 to 0–255.</p>
+      </div>
+    </dialog>
+  </main>
+
+  <section class="hardware-warning footer-warning">
+    <strong data-i18n="hardware.title">After programming:</strong>
+    <span data-i18n="hardware.body">power the console completely off and then on again so the FPGA PPU reloads the palette from serial flash. Select the palette used for display with the DIP switch on the PPU board; refer to the board's user manual for the switch setting. The #2/#3 choice in the ROM selects only the flash destination.</span>
+  </section>
+
+  <footer data-i18n="footer.privacy">All editing and ROM patching happens locally in your browser. No ROM or custom palette is uploaded.</footer>
+  <script src="i18n.js"></script>
+  <script src="vendor/jsnes/jsnes.min.js"></script>
+  <script src="nes-live-demo.js"></script>
+  <script src="palette-editor.js"></script>
+</body>
+</html>
