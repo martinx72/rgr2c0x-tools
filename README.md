@@ -4,6 +4,13 @@ This repository provides official browser tools and ROM utilities for the
 RGR2C0X FPGA PPU. It is developed and maintained on behalf of Retro Game
 Restore.
 
+## Open the web tool
+
+**[Launch the RGR2C0X Palette Programmer ROM Builder](https://martinx72.github.io/rgr2c0x-tools/)**
+
+No installation is required. Use the hosted page directly in a modern web
+browser.
+
 This repository currently contains the **Palette Programmer ROM Builder**.
 It creates an NES ROM that writes a selected 512-color palette to either user
 palette slot #2 or #3 on the RGR2C0X board's external serial flash.
@@ -22,7 +29,7 @@ Choose a palette -> Preview it -> Download the ROM -> Run it on the console
 
 ### 1. Build the Palette Programmer ROM
 
-Open `index.html` through the hosted GitHub Pages site.
+Open the [hosted GitHub Pages tool](https://martinx72.github.io/rgr2c0x-tools/).
 
 1. Under **Start with a palette**, choose a built-in preset, or import a custom
    palette file.
