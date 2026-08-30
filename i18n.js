@@ -1,13 +1,15 @@
 "use strict";
 
 window.I18N = (() => {
-  const supported = ["en", "ja", "zh-TW"];
+  const supported = ["en", "de", "fr", "ja", "zh-TW"];
   let locale = "en";
   let messages = {};
 
   function normalizeLocale(value) {
     if (!value) return null;
     const normalized = value.replace("_", "-");
+    if (/^de(?:-|$)/i.test(normalized)) return "de";
+    if (/^fr(?:-|$)/i.test(normalized)) return "fr";
     if (/^ja(?:-|$)/i.test(normalized)) return "ja";
     if (/^zh(?:-|$)/i.test(normalized)) return "zh-TW";
     if (/^en(?:-|$)/i.test(normalized)) return "en";

@@ -135,6 +135,7 @@
   "live.errorOneFile": "Drop exactly one .nes file.",
   "live.errorEngine": "The bundled JSNES emulator could not be loaded.",
   "footer.privacy": "All editing and ROM patching happens locally in your browser. No ROM or custom palette is uploaded.",
+  "footer.repository": "Project repository:",
   "emphasis.none": "none",
   "emphasis.red": "red",
   "emphasis.green": "green",

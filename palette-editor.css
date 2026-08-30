@@ -233,6 +233,11 @@ dd { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; margin: 0; 
 .swatch.selected { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 2; }
 
 footer { color: #737e7b; font-size: .8rem; padding: 30px 0 40px; text-align: center; }
+footer p { margin: 0; }
+.footer-meta { margin-top: 7px; }
+.footer-meta a { color: #9aa5a1; text-underline-offset: 3px; }
+.footer-meta a:hover { color: var(--accent); }
+.footer-separator { margin-inline: 4px; }
 
 /* The live panel sits beside the tool sidebar, so its usable width can be much
    smaller than the viewport. Reflow from the panel width instead of waiting

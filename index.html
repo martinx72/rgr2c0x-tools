@@ -17,6 +17,8 @@
       <label class="language-picker"><span data-i18n="language.label">Language</span>
         <select id="language-select">
           <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
           <option value="ja">日本語</option>
           <option value="zh-TW">繁體中文</option>
         </select>
@@ -300,7 +302,14 @@
     <span data-i18n="hardware.body">power the console completely off and then on again so the FPGA PPU reloads the palette from serial flash. Select the palette used for display with the DIP switch on the PPU board; refer to the board's user manual for the switch setting. The #2/#3 choice in the ROM selects only the flash destination.</span>
   </section>
 
-  <footer data-i18n="footer.privacy">All editing and ROM patching happens locally in your browser. No ROM or custom palette is uploaded.</footer>
+  <footer>
+    <p data-i18n="footer.privacy">All editing and ROM patching happens locally in your browser. No ROM or custom palette is uploaded.</p>
+    <p class="footer-meta">
+      © 2026 Retro Game Restore. All rights reserved. <span class="footer-separator" aria-hidden="true">·</span>
+      <span data-i18n="footer.repository">Project repository:</span>
+      <a href="https://github.com/martinx72/rgr2c0x-tools/" target="_blank" rel="noreferrer">github.com/martinx72/rgr2c0x-tools</a>
+    </p>
+  </footer>
   <script src="i18n.js"></script>
   <script src="vendor/jsnes/jsnes.min.js"></script>
   <script src="nes-live-demo.js"></script>
