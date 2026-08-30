@@ -135,6 +135,7 @@
   "live.errorOneFile": "請只拖放一個 .nes 檔案。",
   "live.errorEngine": "無法載入內附的 JSNES 模擬器。",
   "footer.privacy": "所有調色盤編輯與 ROM 修改都只在瀏覽器本機進行，不會上傳 ROM 或自製調色盤。",
+  "footer.repository": "專案儲存庫：",
   "emphasis.none": "無",
   "emphasis.red": "紅",
   "emphasis.green": "綠",

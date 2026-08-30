@@ -135,6 +135,7 @@
   "live.errorOneFile": ".nes ファイルを 1 個だけドロップしてください。",
   "live.errorEngine": "同梱の JSNES エミュレーターを読み込めませんでした。",
   "footer.privacy": "パレット編集と ROM の変更はすべてブラウザー内で行われます。ROM や独自パレットはアップロードされません。",
+  "footer.repository": "プロジェクトリポジトリ：",
   "emphasis.none": "なし",
   "emphasis.red": "赤",
   "emphasis.green": "緑",
