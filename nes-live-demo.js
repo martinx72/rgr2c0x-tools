@@ -247,6 +247,13 @@ window.NESLiveDemo = (() => {
     updateAudioControl();
   }
 
+  function showFullNesFrame() {
+    // JSNES defaults to a simulated TV overscan mask that blacks out eight
+    // pixels/scanlines on every edge. The RGR2C0X preview is labelled 256x240,
+    // so expose the complete PPU frame. PPUMASK left-edge clipping still works.
+    if (browser?.nes?.ppu) browser.nes.ppu.clipToTvSize = false;
+  }
+
   function startEmulation() {
     if (!browser || running || manuallyPaused || !active) return;
     browser.start();
@@ -303,6 +310,7 @@ window.NESLiveDemo = (() => {
       });
       removeBuiltInKeyboard(browser);
       browser.nes.loadROM(data);
+      showFullNesFrame();
       currentRom = data;
       currentInfo = info;
       manuallyPaused = false;
@@ -342,6 +350,7 @@ window.NESLiveDemo = (() => {
   function powerCycle() {
     if (!browser || !currentRom) return;
     browser.nes.loadROM(currentRom);
+    showFullNesFrame();
     syncPalette();
     setState("live.powerCycled", {}, manuallyPaused ? "paused" : "ready");
   }
